@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mocha Mist — Fresh Brewed Happiness</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <style>
+        :root {
+            --bg: #FFF8F0;
+            --bg-alt: #F5E6D3;
+            --bg-deep: #EDD5BE;
+            --fg: #2C1810;
+            --fg-muted: #6B5344;
+            --fg-light: #A08B7A;
+            --accent: #D4854A;
+            --accent-hover: #C07538;
+            --accent-light: rgba(212,133,74,0.12);
+            --card: #FFFFFF;
+            --card-hover: #FFFCF8;
+            --border: #E8D5C4;
+            --nav-bg: rgba(255,248,240,0.82);
+            --shadow-sm: 0 2px 8px rgba(44,24,16,0.06);
+            --shadow-md: 0 8px 30px rgba(44,24,16,0.10);
+            --shadow-lg: 0 20px 60px rgba(44,24,16,0.14);
+            --hero-bg: linear-gradient(135deg, #FFF8F0 0%, #F5E6D3 50%, #EDD5BE 100%);
+        }
+        .dark {
+            --bg: #1A0F0A;
+            --bg-alt: #2C1810;
+            --bg-deep: #3D2519;
+            --fg: #F5E6D3;
+            --fg-muted: #A08B7A;
+            --fg-light: #7A6555;
+            --accent: #D4854A;
+            --accent-hover: #E69A5C;
+            --accent-light: rgba(212,133,74,0.12);
+            --card: #2C1810;
+            --card-hover: #3D2519;
+            --border: #3D2519;
+            --nav-bg: rgba(26,15,10,0.82);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.15);
+            --shadow-md: 0 8px 30px rgba(0,0,0,0.25);
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.35);
+            --hero-bg: linear-gradient(135deg, #1A0F0A 0%, #2C1810 50%, #3D2519 100%);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+            transition: background-color 0.4s, color 0.4s;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed; inset:0; z-index:9999;
+            background: var(--bg);
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.6s, visibility 0.6s;
+        }
+        #loader.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+        .loader-cup {
+            width:50px; height:50px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toast */
+        #toast-container {
+            position: fixed; top: 90px; right: 20px; z-index: 9000;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            padding: 14px 24px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            font-size: 14px; font-weight: 500;
+            color: var(--fg);
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+        }
+        .toast.show { transform: translateX(0); }
+
+        /* Navbar */
+        .navbar {
+            position: fixed; top:0; left:0; right:0; z-index: 1000;
+            padding: 16px 24px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent;
+            transition: padding 0.3s, border-color 0.3s, background 0.4s;
+        }
+        .navbar.scrolled {
+            padding: 10px 24px;
+            border-bottom-color: var(--border);
+        }
+        .nav-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; color: var(--fg);
+        }
+        .nav-logo-icon {
+            width: 36px; height: 36px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 18px;
+            transition: transform 0.3s;
+        }
+        .nav-logo:hover .nav-logo-icon { transform: rotate(-15deg) scale(1.1); }
+        .nav-logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+        .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+        .nav-links a {
+            text-decoration: none; color: var(--fg-muted);
+            font-size: 14px; font-weight: 500;
+            transition: color 0.2s;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 2px; background: var(--accent);
+            transition: width 0.3s cubic-bezier(0.16,1,0.3,1);
+        }
+        .nav-links a:hover { color: var(--fg); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .nav-btn {
+            width: 38px; height: 38px; border: 1px solid var(--border);
+            border-radius: 10px; background: var(--card);
+            color: var(--fg-muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-light); }
+        .nav-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-light); }
+        .mobile-toggle {
+            display: none; width: 38px; height: 38px;
+            border: 1px solid var(--border); border-radius: 10px;
+            background: var(--card); color: var(--fg); cursor: pointer;
+            align-items: center; justify-content: center; font-size: 20px;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed; inset: 0; z-index: 999;
+            background: var(--bg);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 32px;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.4s, visibility 0.4s;
+        }
+        .mobile-menu.open { opacity: 1; visibility: visible; }
+        .mobile-menu a {
+            text-decoration: none; color: var(--fg);
+            font-size: 28px; font-weight: 600;
+            transition: color 0.2s;
+        }
+        .mobile-menu a:hover { color: var(--accent); }
+        .mobile-close {
+            position: absolute; top: 20px; right: 24px;
+            width: 44px; height: 44px; border: none;
+            background: transparent; color: var(--fg);
+            font-size: 28px; cursor: pointer;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            background: var(--hero-bg);
+            display: flex; align-items: center;
+            padding: 100px 24px 60px;
+            position: relative; overflow: hidden;
+            transition: background 0.4s;
+        }
+        .hero-inner {
+            max-width: 1200px; margin: 0 auto; width: 100%;
+            display: grid; grid-template-columns: 1fr 1fr;
+            align-items: center; gap: 40px;
+        }
+        .hero-content { position: relative; z-index: 2; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 16px; border-radius: 100px;
+            background: var(--accent-light);
+            border: 1px solid rgba(212,133,74,0.2);
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 1.5px;
+            margin-bottom: 24px;
+        }
+        .hero-title {
+            font-size: clamp(42px, 6vw, 72px);
+            font-weight: 700; line-height: 1.05;
+            letter-spacing: -2px;
+            margin-bottom: 16px;
+        }
+        .hero-title span { color: var(--accent); }
+        .hero-tagline {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--fg-muted); font-weight: 300;
+            margin-bottom: 36px; line-height: 1.6;
+        }
+        .hero-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 16px 36px; border-radius: 14px;
+            background: var(--accent); color: #fff;
+            font-size: 15px; font-weight: 600;
+            border: none; cursor: pointer;
+            box-shadow: 0 8px 30px rgba(212,133,74,0.35);
+            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+            text-decoration: none;
+        }
+        .hero-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(212,133,74,0.45);
+        }
+        .hero-canvas-wrap {
+            position: relative;
+            width: 100%; aspect-ratio: 1;
+            max-width: 500px; margin: 0 auto;
+        }
+        .hero-canvas-wrap canvas {
+            width: 100% !important; height: 100% !important;
+            display: block;
+        }
+        .hero-glow {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%; height: 70%;
+            background: radial-gradient(circle, rgba(212,133,74,0.15) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%,100% { opacity:0.6; transform: translate(-50%,-50%) scale(1); }
+            50% { opacity:1; transform: translate(-50%,-50%) scale(1.1); }
+        }
+
+        /* Sections Common */
+        .section {
+            padding: 100px 24px;
+            transition: background-color 0.4s;
+        }
+        .section-alt { background: var(--bg-alt); }
+        .section-inner {
+            max-width: 1200px; margin: 0 auto;
+        }
+        .section-label {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 12px; font-weight: 600; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .section-label::before {
+            content: ''; width: 24px; height: 2px;
+            background: var(--accent); border-radius: 2px;
+        }
+        .section-title {
+            font-size: clamp(30px, 4vw, 44px);
+            font-weight: 700; letter-spacing: -1px;
+            margin-bottom: 16px; line-height: 1.15;
+        }
+        .section-desc {
+            font-size: 16px; color: var(--fg-muted);
+            font-weight: 300; line-height: 1.7;
+            max-width: 560px;
+        }
+
+        /* Menu */
+        .menu-tabs {
+            display: flex; gap: 8px; margin: 40px 0 32px;
+            flex-wrap: wrap;
+        }
+        .menu-tab {
+            padding: 10px 24px; border-radius: 100px;
+            border: 1px solid var(--border);
+            background: transparent; color: var(--fg-muted);
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: all 0.25s;
+        }
+        .menu-tab:hover { border-color: var(--accent); color: var(--accent); }
+        .menu-tab.active {
+            background: var(--accent); color: #fff;
+            border-color: var(--accent);
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 20px;
+        }
+        .menu-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+            cursor: default;
+            position: relative; overflow: hidden;
+        }
+        .menu-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px; background: var(--accent);
+            transform: scaleX(0); transform-origin: left;
+            transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+        }
+        .menu-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: transparent;
+        }
+        .menu-card:hover::before { transform: scaleX(1); }
+        .menu-card-top {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 8px;
+        }
+        .menu-card-name { font-size: 17px; font-weight: 600; }
+        .menu-card-price {
+            font-size: 16px; font-weight: 700; color: var(--accent);
+            white-space: nowrap;
+        }
+        .menu-card-desc {
+            font-size: 13px; color: var(--fg-muted);
+            font-weight: 300; line-height: 1.6;
+        }
+        .menu-card-tag {
+            display: inline-block; margin-top: 12px;
+            padding: 4px 10px; border-radius: 6px;
+            background: var(--accent-light);
+            font-size: 11px; font-weight: 600; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .menu-item-hidden {
+            display: none;
+        }
+
+        /* About */
+        .about-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 60px; align-items: center;
+            margin-top: 48px;
+        }
+        .about-image {
+            position: relative; border-radius: 20px;
+            overflow: hidden; aspect-ratio: 4/5;
+        }
+        .about-image img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+        }
+        .about-image:hover img { transform: scale(1.05); }
+        .about-image-badge {
+            position: absolute; bottom: 20px; left: 20px;
+            padding: 12px 20px; border-radius: 12px;
+            background: rgba(44,24,16,0.75);
+            backdrop-filter: blur(10px);
+            color: #F5E6D3; font-size: 13px; font-weight: 500;
+        }
+        .about-text p {
+            font-size: 15px; color: var(--fg-muted);
+            font-weight: 300; line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        .about-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 16px; margin-top: 32px;
+        }
+        .about-stat {
+            text-align: center; padding: 16px 8px;
+            border-radius: 12px; background: var(--accent-light);
+            transition: transform 0.3s;
+        }
+        .about-stat:hover { transform: translateY(-3px); }
+        .about-stat-num {
+            font-size: 28px; font-weight: 700; color: var(--accent);
+        }
+        .about-stat-label {
+            font-size: 11px; color: var(--fg-muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 220px);
+            gap: 16px; margin-top: 48px;
+        }
+        .gallery-item {
+            border-radius: 16px; overflow: hidden;
+            position: relative; cursor: pointer;
+        }
+        .gallery-item:nth-child(1) { grid-row: span 2; }
+        .gallery-item img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+        }
+        .gallery-item:hover img { transform: scale(1.08); }
+        .gallery-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(44,24,16,0.6) 0%, transparent 50%);
+            opacity: 0; transition: opacity 0.3s;
+            display: flex; align-items: flex-end; padding: 20px;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay span {
+            color: #F5E6D3; font-size: 14px; font-weight: 500;
+        }
+
+        /* Contact */
+        .contact-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 60px; margin-top: 48px;
+        }
+        .contact-form { display: flex; flex-direction: column; gap: 16px; }
+        .form-group { position: relative; }
+        .form-group label {
+            display: block; font-size: 13px; font-weight: 500;
+            color: var(--fg-muted); margin-bottom: 6px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 14px 16px;
+            border: 1px solid var(--border); border-radius: 12px;
+            background: var(--card); color: var(--fg);
+            font-family: 'Poppins', sans-serif; font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .form-group textarea { resize: vertical; min-height: 120px; }
+        .form-submit {
+            padding: 14px 32px; border-radius: 12px;
+            background: var(--accent); color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px; font-weight: 600;
+            border: none; cursor: pointer;
+            transition: all 0.3s;
+            align-self: flex-start;
+        }
+        .form-submit:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(212,133,74,0.3);
+        }
+        .contact-info { display: flex; flex-direction: column; gap: 24px; }
+        .contact-card {
+            display: flex; gap: 16px; align-items: flex-start;
+            padding: 20px; border-radius: 14px;
+            background: var(--card); border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        .contact-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+        .contact-card-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--accent-light);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--accent); font-size: 20px; flex-shrink: 0;
+        }
+        .contact-card-title {
+            font-size: 14px; font-weight: 600; margin-bottom: 4px;
+        }
+        .contact-card-text {
+            font-size: 13px; color: var(--fg-muted); font-weight: 300;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 60px 24px 30px;
+            background: var(--bg-deep);
+            border-top: 1px solid var(--border);
+            transition: background-color 0.4s, border-color 0.4s;
+        }
+        .footer-inner {
+            max-width: 1200px; margin: 0 auto;
+        }
+        .footer-top {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; flex-wrap: wrap; gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-brand p {
+            font-size: 13px; color: var(--fg-muted);
+            font-weight: 300; margin-top: 12px; max-width: 280px;
+            line-height: 1.7;
+        }
+        .footer-links h4 {
+            font-size: 13px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 1.5px;
+            margin-bottom: 16px; color: var(--fg);
+        }
+        .footer-links a {
+            display: block; font-size: 13px; color: var(--fg-muted);
+            text-decoration: none; margin-bottom: 10px;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-socials {
+            display: flex; gap: 10px; margin-top: 8px;
+        }
+        .footer-socials a {
+            width: 36px; height: 36px; border-radius: 10px;
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--fg-muted); font-size: 16px;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .footer-socials a:hover {
+            color: var(--accent); border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .footer-bottom {
+            padding-top: 24px; border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 12px;
+            font-size: 12px; color: var(--fg-light);
+        }
+
+        /* Back to top */
+        .back-to-top {
+            position: fixed; bottom: 24px; right: 24px; z-index: 800;
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--accent); color: #fff; border: none;
+            cursor: pointer; font-size: 20px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 20px rgba(212,133,74,0.4);
+            opacity: 0; visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+        .back-to-top.visible {
+            opacity: 1; visibility: visible;
+            transform: translateY(0);
+        }
+        .back-to-top:hover {
+            background: var(--accent-hover);
+            transform: translateY(-3px);
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1),
+                        transform 0.8s cubic-bezier(0.16,1,0.3,1);
+        }
+        .reveal.visible {
+            opacity: 1; transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-toggle { display: flex; }
+            .hero-inner { grid-template-columns: 1fr; text-align: center; }
+            .hero-canvas-wrap { max-width: 320px; margin: 0 auto; }
+            .hero-tagline { margin-left: auto; margin-right: auto; }
+            .hero-btn { margin: 0 auto; }
+            .about-grid { grid-template-columns: 1fr; gap: 32px; }
+            .about-image { max-height: 350px; aspect-ratio: auto; }
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: auto;
+            }
+            .gallery-item:nth-child(1) { grid-row: span 1; }
+            .gallery-grid .gallery-item { aspect-ratio: 1; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .about-stats { grid-template-columns: repeat(3, 1fr); }
+            .footer-top { flex-direction: column; }
+            .section { padding: 70px 20px; }
+        }
+        @media (max-width: 480px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            .about-stats { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div id="loader"><div class="loader-cup"></div></div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="mobile-close" id="mobileClose" aria-label="Close menu">
+            <span class="iconify" data-icon="mdi:close"></span>
+        </button>
+        <a href="#hero" onclick="closeMobile()">Home</a>
+        <a href="#menu" onclick="closeMobile()">Menu</a>
+        <a href="#about" onclick="closeMobile()">About</a>
+        <a href="#gallery" onclick="closeMobile()">Gallery</a>
+        <a href="#contact" onclick="closeMobile()">Contact</a>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="#hero" class="nav-logo">
+                <div class="nav-logo-icon">
+                    <span class="iconify" data-icon="mdi:coffee"></span>
+                </div>
+                <span class="nav-logo-text">Mocha Mist</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#menu">Menu</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="nav-btn" id="musicToggle" title="Toggle music" aria-label="Toggle background music">
+                    <span class="iconify" data-icon="mdi:music-off"></span>
+                </button>
+                <button class="nav-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle dark/light mode">
+                    <span class="iconify" data-icon="mdi:weather-night"></span>
+                </button>
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu">
+                    <span class="iconify" data-icon="mdi:menu"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+        <div class="hero-inner">
+            <div class="hero-content">
+                <div class="hero-badge reveal">
+                    <span class="iconify" data-icon="mdi:star-four-points" style="font-size:12px"></span>
+                    Est. 2020
+                </div>
+                <h1 class="hero-title reveal reveal-delay-1">
+                    Mocha<br><span>Mist</span>
+                </h1>
+                <p class="hero-tagline reveal reveal-delay-2">
+                    Fresh Brewed Happiness — handcrafted beverages and warm moments, one cup at a time.
+                </p>
+                <a href="#menu" class="hero-btn reveal reveal-delay-3">
+                    Order Now
+                    <span class="iconify" data-icon="mdi:arrow-right" style="font-size:18px"></span>
+                </a>
+            </div>
+            <div class="hero-canvas-wrap reveal reveal-delay-2">
+                <div class="hero-glow"></div>
+                <div id="coffeeCanvas" style="width:100%;height:100%;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu -->
+    <section class="section" id="menu">
+        <div class="section-inner">
+            <div class="reveal">
+                <div class="section-label">Our Menu</div>
+                <h2 class="section-title">Crafted With Love</h2>
+                <p class="section-desc">Every drink and dish is made fresh using premium, locally sourced ingredients.</p>
+            </div>
+            <div class="menu-tabs reveal reveal-delay-1">
+                <button class="menu-tab active" data-category="all">All</button>
+                <button class="menu-tab" data-category="coffee">Coffee</button>
+                <button class="menu-tab" data-category="snacks">Snacks</button>
+                <button class="menu-tab" data-category="desserts">Desserts</button>
+            </div>
+            <div class="menu-grid" id="menuGrid">
+                <!-- Coffee -->
+                <div class="menu-card reveal" data-cat="coffee">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Espresso</div>
+                        <div class="menu-card-price">$3.50</div>
+                    </div>
+                    <div class="menu-card-desc">Rich, bold, and perfectly extracted from our single-origin beans.</div>
+                    <div class="menu-card-tag">Bestseller</div>
+                </div>
+                <div class="menu-card reveal reveal-delay-1" data-cat="coffee">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Cappuccino</div>
+                        <div class="menu-card-price">$4.50</div>
+                    </div>
+                    <div class="menu-card-desc">Velvety steamed foam meets deep espresso in perfect harmony.</div>
+                </div>
+                <div class="menu-card reveal reveal-delay-2" data-cat="coffee">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Caramel Latte</div>
+                        <div class="menu-card-price">$5.00</div>
+                    </div>
+                    <div class="menu-card-desc">Sweet caramel drizzle over smooth steamed milk and espresso.</div>
+                    <div class="menu-card-tag">Popular</div>
+                </div>
+                <div class="menu-card reveal" data-cat="coffee">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Mocha</div>
+                        <div class="menu-card-price">$5.50</div>
+                    </div>
+                    <div class="menu-card-desc">Chocolate and coffee intertwined — our namesake inspiration.</div>
+                    <div class="menu-card-tag">Signature</div>
+                </div>
+                <div class="menu-card reveal reveal-delay-1" data-cat="coffee">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Cold Brew</div>
+                        <div class="menu-card-price">$4.00</div>
+                    </div>
+                    <div class="menu-card-desc">Slow-steeped for 24 hours for an ultra-smooth, refreshing finish.</div>
+                </div>
+                <!-- Snacks -->
+                <div class="menu-card reveal reveal-delay-2" data-cat="snacks">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Avocado Toast</div>
+                        <div class="menu-card-price">$7.00</div>
+                    </div>
+                    <div class="menu-card-desc">Sourdough topped with fresh avocado, chili flakes, and microgreens.</div>
+                    <div class="menu-card-tag">Healthy</div>
+                </div>
+                <div class="menu-card reveal" data-cat="snacks">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Butter Croissant</div>
+                        <div class="menu-card-price">$3.50</div>
+                    </div>
+                    <div class="menu-card-desc">Flaky, buttery, and baked fresh every morning.</div>
+                </div>
+                <div class="menu-card reveal reveal-delay-1" data-cat="snacks">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Club Sandwich</div>
+                        <div class="menu-card-price">$8.50</div>
+                    </div>
+                    <div class="menu-card-desc">Triple-decker with turkey, bacon, lettuce, and tomato.</div>
+                </div>
+                <div class="menu-card reveal reveal-delay-2" data-cat="snacks">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Bruschetta</div>
+                        <div class="menu-card-price">$6.50</div>
+                    </div>
+                    <div class="menu-card-desc">Toasted ciabatta with vine-ripened tomato and fresh basil.</div>
+                </div>
+                <!-- Desserts -->
+                <div class="menu-card reveal" data-cat="desserts">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Tiramisu</div>
+                        <div class="menu-card-price">$6.50</div>
+                    </div>
+                    <div class="menu-card-desc">Classic Italian layers of espresso-soaked ladyfingers and mascarpone.</div>
+                    <div class="menu-card-tag">Chef's Pick</div>
+                </div>
+                <div class="menu-card reveal reveal-delay-1" data-cat="desserts">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Chocolate Lava Cake</div>
+                        <div class="menu-card-price">$7.00</div>
+                    </div>
+                    <div class="menu-card-desc">Warm, gooey chocolate center with a crisp outer shell.</div>
+                </div>
+                <div class="menu-card reveal reveal-delay-2" data-cat="desserts">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">New York Cheesecake</div>
+                        <div class="menu-card-price">$5.50</div>
+                    </div>
+                    <div class="menu-card-desc">Dense, creamy, and perfectly tangy with a graham crust.</div>
+                </div>
+                <div class="menu-card reveal" data-cat="desserts">
+                    <div class="menu-card-top">
+                        <div class="menu-card-name">Crème Brûlée</div>
+                        <div class="menu-card-price">$6.00</div>
+                    </div>
+                    <div class="menu-card-desc">Silky vanilla custard topped with a crackling caramelized sugar crust.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="section section-alt" id="about">
+        <div class="section-inner">
+            <div class="about-grid">
+                <div class="about-image reveal">
+                    <img src="https://picsum.photos/seed/mochamist-cafe/600/750.jpg" alt="Inside Mocha Mist café" loading="lazy">
+                    <div class="about-image-badge">
+                        <span class="iconify" data-icon="mdi:map-marker" style="margin-right:6px;vertical-align:middle"></span>
+                        Downtown Portland
+                    </div>
+                </div>
+                <div>
+                    <div class="reveal">
+                        <div class="section-label">Our Story</div>
+                        <h2 class="section-title">Where Every Cup Tells a Tale</h2>
+                    </div>
+                    <div class="about-text reveal reveal-delay-1">
+                        <p>
+                            Mocha Mist was born from a simple belief — that a great cup of coffee can turn an ordinary moment into something special. Founded in 2020 by two friends who shared a passion for quality beans and warm hospitality, we set out to create a space where everyone feels at home.
+                        </p>
+                        <p>
+                            We source our beans directly from sustainable farms in Colombia, Ethiopia, and Guatemala. Every batch is roasted in-house to bring out the unique flavors of each origin. From our signature Mocha to our seasonal specials, every drink is crafted with intention and care.
+                        </p>
+                        <p>
+                            Step inside, take a seat, and let the aroma guide you. Whether you're here for a quick espresso or a leisurely afternoon with a book, Mocha Mist is your cozy corner of the world.
+                        </p>
+                    </div>
+                    <div class="about-stats reveal reveal-delay-2">
+                        <div class="about-stat">
+                            <div class="about-stat-num">5+</div>
+                            <div class="about-stat-label">Years</div>
+                        </div>
+                        <div class="about-stat">
+                            <div class="about-stat-num">50K</div>
+                            <div class="about-stat-label">Cups Served</div>
+                        </div>
+                        <div class="about-stat">
+                            <div class="about-stat-num">4.9</div>
+                            <div class="about-stat-label">Rating</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="section" id="gallery">
+        <div class="section-inner">
+            <div class="reveal">
+                <div class="section-label">Gallery</div>
+                <h2 class="section-title">A Glimpse Inside</h2>
+                <p class="section-desc">Warm corners, crafted drinks, and the little details that make Mocha Mist special.</p>
+            </div>
+            <div class="gallery-grid reveal reveal-delay-1">
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/cafeshot1/600/900.jpg" alt="Café interior" loading="lazy">
+                    <div class="gallery-overlay"><span>Cozy Corner Seating</span></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/latteart2/600/400.jpg" alt="Latte art" loading="lazy">
+                    <div class="gallery-overlay"><span>Latte Art Perfection</span></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/pastry3/600/400.jpg" alt="Fresh pastries" loading="lazy">
+                    <div class="gallery-overlay"><span>Fresh Baked Daily</span></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/beans4/600/400.jpg" alt="Coffee beans" loading="lazy">
+                    <div class="gallery-overlay"><span>Single Origin Beans</span></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/barista5/600/400.jpg" alt="Barista at work" loading="lazy">
+                    <div class="gallery-overlay"><span>Our Baristas in Action</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section section-alt" id="contact">
+        <div class="section-inner">
+            <div class="reveal">
+                <div class="section-label">Get in Touch</div>
+                <h2 class="section-title">We'd Love to Hear From You</h2>
+                <p class="section-desc">Have a question, feedback, or want to book a private event? Drop us a line.</p>
+            </div>
+            <div class="contact-grid">
+                <form class="contact-form reveal reveal-delay-1" id="contactForm">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" placeholder="Tell us what's on your mind..." required></textarea>
+                    </div>
+                    <button type="submit" class="form-submit">
+                        Send Message
+                        <span class="iconify" data-icon="mdi:send" style="margin-left:8px;font-size:16px;vertical-align:middle"></span>
+                    </button>
+                </form>
+                <div class="contact-info reveal reveal-delay-2">
+                    <div class="contact-card">
+                        <div class="contact-card-icon">
+                            <span class="iconify" data-icon="mdi:map-marker-outline"></span>
+                        </div>
+                        <div>
+                            <div class="contact-card-title">Location</div>
+                            <div class="contact-card-text">123 Brew Street, Downtown<br>Portland, OR 97201</div>
+                        </div>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">
+                            <span class="iconify" data-icon="mdi:clock-outline"></span>
+                        </div>
+                        <div>
+                            <div class="contact-card-title">Hours</div>
+                            <div class="contact-card-text">
+                                Mon – Fri: 6:30 AM – 8:00 PM<br>
+                                Sat – Sun: 7:00 AM – 9:00 PM
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">
+                            <span class="iconify" data-icon="mdi:phone-outline"></span>
+                        </div>
+                        <div>
+                            <div class="contact-card-title">Phone</div>
+                            <div class="contact-card-text">(503) 555-0142</div>
+                        </div>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-card-icon">
+                            <span class="iconify" data-icon="mdi:email-outline"></span>
+                        </div>
+                        <div>
+                            <div class="contact-card-title">Email</div>
+                            <div class="contact-card-text">hello@mochamist.cafe</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="#hero" class="nav-logo" style="margin-bottom:4px">
+                        <div class="nav-logo-icon">
+                            <span class="iconify" data-icon="mdi:coffee"></span>
+                        </div>
+                        <span class="nav-logo-text">Mocha Mist</span>
+                    </a>
+                    <p>Fresh Brewed Happiness. Handcrafted beverages and warm moments in the heart of Portland.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="#menu">Menu</a>
+                    <a href="#about">About Us</a>
+                    <a href="#gallery">Gallery</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Menu</h4>
+                    <a href="#menu">Coffee</a>
+                    <a href="#menu">Snacks</a>
+                    <a href="#menu">Desserts</a>
+                    <a href="#menu">Seasonal Specials</a>
+                </div>
+                <div>
+                    <h4 style="font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;">Follow Us</h4>
+                    <div class="footer-socials">
+                        <a href="#" aria-label="Instagram"><span class="iconify" data-icon="mdi:instagram"></span></a>
+                        <a href="#" aria-label="Facebook"><span class="iconify" data-icon="mdi:facebook"></span></a>
+                        <a href="#" aria-label="Twitter"><span class="iconify" data-icon="mdi:twitter"></span></a>
+                        <a href="#" aria-label="TikTok"><span class="iconify" data-icon="mdi:music-note"></span></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2025 Mocha Mist. All rights reserved.</span>
+                <span>Crafted with <span class="iconify" data-icon="mdi:heart" style="color:var(--accent);vertical-align:middle;font-size:14px"></span> and good coffee</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <span class="iconify" data-icon="mdi:chevron-up"></span>
+    </button>
+
+    <!-- Three.js 3D Coffee Cup -->
+    <script type="module">
+        import * as THREE from 'three';
+
+        const container = document.getElementById('coffeeCanvas');
+        if (!container) throw new Error('Canvas container not found');
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+        camera.position.set(0, 1.4, 3.5);
+        camera.lookAt(0, 0.35, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0x000000, 0);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        function resize() {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            renderer.setSize(w, h);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xF5E6D3, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xFFF5E6, 1.2);
+        dirLight.position.set(3, 5, 4);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.set(1024, 1024);
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 20;
+        dirLight.shadow.camera.left = -3;
+        dirLight.shadow.camera.right = 3;
+        dirLight.shadow.camera.top = 3;
+        dirLight.shadow.camera.bottom = -3;
+        scene.add(dirLight);
+
+        const pointLight = new THREE.PointLight(0xD4854A, 0.8, 10);
+        pointLight.position.set(-2, 2, 2);
+        scene.add(pointLight);
+
+        const rimLight = new THREE.PointLight(0xF5E6D3, 0.4, 10);
+        rimLight.position.set(0, -1, -3);
+        scene.add(rimLight);
+
+        // Materials
+        const ceramicMat = new THREE.MeshStandardMaterial({
+            color: 0xF5E6D3,
+            roughness: 0.35,
+            metalness: 0.02,
+        });
+        const ceramicInnerMat = new THREE.MeshStandardMaterial({
+            color: 0xEDD5BE,
+            roughness: 0.4,
+            metalness: 0.0,
+        });
+        const coffeeMat = new THREE.MeshStandardMaterial({
+            color: 0x3D1F0E,
+            roughness: 0.15,
+            metalness: 0.05,
+        });
+        const saucerMat = new THREE.MeshStandardMaterial({
+            color: 0xF0DFD0,
+            roughness: 0.3,
+            metalness: 0.02,
+        });
+
+        const cupGroup = new THREE.Group();
+
+        // Cup body - LatheGeometry
+        const cupPoints = [];
+        const cupSegments = 30;
+        for (let i = 0; i <= cupSegments; i++) {
+            const t = i / cupSegments;
+            const y = t * 0.85;
+            const r = 0.38 + 0.2 * Math.pow(t, 0.65);
+            cupPoints.push(new THREE.Vector2(r, y));
+        }
+        // Add rim
+        cupPoints.push(new THREE.Vector2(0.59, 0.88));
+        cupPoints.push(new THREE.Vector2(0.58, 0.90));
+        cupPoints.push(new THREE.Vector2(0.55, 0.90));
+        cupPoints.push(new THREE.Vector2(0.545, 0.88));
+
+        const cupGeo = new THREE.LatheGeometry(cupPoints, 48);
+        const cupMesh = new THREE.Mesh(cupGeo, ceramicMat);
+        cupMesh.castShadow = true;
+        cupMesh.receiveShadow = true;
+        cupGroup.add(cupMesh);
+
+        // Coffee surface
+        const coffeeGeo = new THREE.CircleGeometry(0.535, 48);
+        coffeeGeo.rotateX(-Math.PI / 2);
+        const coffeeMesh = new THREE.Mesh(coffeeGeo, coffeeMat);
+        coffeeMesh.position.y = 0.86;
+        cupGroup.add(coffeeMesh);
+
+        // Handle
+        const handleCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.56, 0.7, 0),
+            new THREE.Vector3(0.78, 0.65, 0),
+            new THREE.Vector3(0.85, 0.45, 0),
+            new THREE.Vector3(0.78, 0.25, 0),
+            new THREE.Vector3(0.56, 0.2, 0),
+        ]);
+        const handleGeo = new THREE.TubeGeometry(handleCurve, 20, 0.035, 12, false);
+        const handleMesh = new THREE.Mesh(handleGeo, ceramicMat);
+        handleMesh.castShadow = true;
+        cupGroup.add(handleMesh);
+
+        // Saucer
+        const saucerGeo = new THREE.CylinderGeometry(0.88, 0.82, 0.06, 48);
+        const saucerMesh = new THREE.Mesh(saucerGeo, saucerMat);
+        saucerMesh.position.y = -0.03;
+        saucerMesh.castShadow = true;
+        saucerMesh.receiveShadow = true;
+        cupGroup.add(saucerMesh);
+
+        // Saucer rim
+        const saucerRimGeo = new THREE.TorusGeometry(0.85, 0.03, 12, 48);
+        const saucerRimMesh = new THREE.Mesh(saucerRimGeo, saucerMat);
+        saucerRimMesh.rotation.x = Math.PI / 2;
+        saucerRimMesh.position.y = 0.0;
+        cupGroup.add(saucerRimMesh);
+
+        scene.add(cupGroup);
+
+        // Steam particles
+        const steamCount = 120;
+        const steamPositions = new Float32Array(steamCount * 3);
+        const steamSizes = new Float32Array(steamCount);
+        const steamData = [];
+
+        function resetSteamParticle(i) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.random() * 0.3;
+            steamPositions[i * 3] = Math.cos(angle) * radius;
+            steamPositions[i * 3 + 1] = 0.9 + Math.random() * 0.1;
+            steamPositions[i * 3 + 2] = Math.sin(angle) * radius;
+            steamSizes[i] = 0.08 + Math.random() * 0.15;
+        }
+
+        for (let i = 0; i < steamCount; i++) {
+            resetSteamParticle(i);
+            steamPositions[i * 3 + 1] += Math.random() * 0.8;
+            steamData.push({
+                speed: 0.003 + Math.random() * 0.005,
+                wobbleSpeed: 0.8 + Math.random() * 1.5,
+                wobbleAmt: 0.005 + Math.random() * 0.01,
+                phase: Math.random() * Math.PI * 2,
+                maxY: 1.4 + Math.random() * 0.6,
+            });
+        }
+
+        const steamGeo = new THREE.BufferGeometry();
+        steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPositions, 3));
+        steamGeo.setAttribute('size', new THREE.BufferAttribute(steamSizes, 1));
+
+        // Steam texture
+        const steamCanvas = document.createElement('canvas');
+        steamCanvas.width = 64;
+        steamCanvas.height = 64;
+        const sctx = steamCanvas.getContext('2d');
+        const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, 'rgba(255,255,255,0.5)');
+        grad.addColorStop(0.4, 'rgba(255,255,255,0.15)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, 64, 64);
+        const steamTexture = new THREE.CanvasTexture(steamCanvas);
+
+        const steamMat = new THREE.PointsMaterial({
+            map: steamTexture,
+            size: 0.15,
+            transparent: true,
+            opacity: 0.6,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            sizeAttenuation: true,
+            color: 0xF5E6D3,
+        });
+
+        const steamPoints = new THREE.Points(steamGeo, steamMat);
+        cupGroup.add(steamPoints);
+
+        // Mouse tracking
+        let mouseX = 0, mouseY = 0;
+        let targetRotX = 0, targetRotY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        // Animation
+        let isVisible = true;
+        const observer = new IntersectionObserver((entries) => {
+            isVisible = entries[0].isIntersecting;
+        }, { threshold: 0.1 });
+        observer.observe(container);
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!isVisible) return;
+
+            const elapsed = clock.getElapsedTime();
+
+            // Auto rotation + mouse influence
+            targetRotY = elapsed * 0.4 + mouseX * 0.3;
+            targetRotX = mouseY * 0.15;
+            cupGroup.rotation.y += (targetRotY - cupGroup.rotation.y) * 0.05;
+            cupGroup.rotation.x += (targetRotX - cupGroup.rotation.x) * 0.05;
+
+            // Gentle float
+            cupGroup.position.y = Math.sin(elapsed * 0.8) * 0.05 - 0.1;
+
+            // Steam animation
+            const pos = steamGeo.attributes.position.array;
+            for (let i = 0; i < steamCount; i++) {
+                const d = steamData[i];
+                pos[i * 3 + 1] += d.speed;
+
+                pos[i * 3] += Math.sin(elapsed * d.wobbleSpeed + d.phase) * d.wobbleAmt;
+                pos[i * 3 + 2] += Math.cos(elapsed * d.wobbleSpeed + d.phase) * d.wobbleAmt;
+
+                if (pos[i * 3 + 1] > d.maxY) {
+                    resetSteamParticle(i);
+                }
+            }
+            steamGeo.attributes.position.needsUpdate = true;
+
+            // Pulsing point light
+            pointLight.intensity = 0.8 + Math.sin(elapsed * 1.5) * 0.15;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+
+    <!-- Main JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Loader
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    document.getElementById('loader').classList.add('hidden');
+                }, 500);
+            });
+            // Fallback: hide loader after 3s regardless
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 3000);
+
+            // Toast system
+            function showToast(msg) {
+                const c = document.getElementById('toast-container');
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.textContent = msg;
+                c.appendChild(t);
+                requestAnimationFrame(() => t.classList.add('show'));
+                setTimeout(() => {
+                    t.classList.remove('show');
+                    setTimeout(() => t.remove(), 400);
+                }, 3000);
+            }
+
+            // Navbar scroll
+            const navbar = document.getElementById('navbar');
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    requestAnimationFrame(() => {
+                        navbar.classList.toggle('scrolled', window.scrollY > 50);
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+
+            // Back to top
+            const btt = document.getElementById('backToTop');
+            window.addEventListener('scroll', () => {
+                btt.classList.toggle('visible', window.scrollY > 600);
+            });
+            btt.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Mobile menu
+            const mobileMenu = document.getElementById('mobileMenu');
+            document.getElementById('mobileToggle').addEventListener('click', () => {
+                mobileMenu.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            });
+            document.getElementById('mobileClose').addEventListener('click', closeMobile);
+            function closeMobile() {
+                mobileMenu.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+            window.closeMobile = closeMobile;
+
+            // Dark mode toggle
+            const themeBtn = document.getElementById('themeToggle');
+            let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (isDark) document.body.classList.add('dark');
+            updateThemeIcon();
+
+            themeBtn.addEventListener('click', () => {
+                isDark = !isDark;
+                document.body.classList.toggle('dark', isDark);
+                updateThemeIcon();
+                showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+            });
+
+            function updateThemeIcon() {
+                const icon = themeBtn.querySelector('.iconify');
+                icon.setAttribute('data-icon', isDark ? 'mdi:weather-sunny' : 'mdi:weather-night');
+            }
+
+            // Music toggle (Web Audio API ambient pad)
+            const musicBtn = document.getElementById('musicToggle');
+            let audioCtx = null, gainNode = null, musicPlaying = false;
+
+            musicBtn.addEventListener('click', () => {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    gainNode = audioCtx.createGain();
+                    gainNode.gain.value = 0;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 500;
+                    filter.Q.value = 0.7;
+                    filter.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+
+                    // Warm ambient chord: A2, E3, A3, C#4
+                    [110, 164.81, 220, 277.18].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        // Slight detune for warmth
+                        osc.detune.value = (i - 1.5) * 4;
+                        const oscGain = audioCtx.createGain();
+                        oscGain.gain.value = 0.15 - i * 0.02;
+                        osc.connect(oscGain);
+                        oscGain.connect(filter);
+                        osc.start();
+                    });
+                }
+
+                if (musicPlaying) {
+                    gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+                    musicPlaying = false;
+                    musicBtn.classList.remove('active');
+                    musicBtn.querySelector('.iconify').setAttribute('data-icon', 'mdi:music-off');
+                    showToast('Music paused');
+                } else {
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    gainNode.gain.setTargetAtTime(0.06, audioCtx.currentTime, 0.3);
+                    musicPlaying = true;
+                    musicBtn.classList.add('active');
+                    musicBtn.querySelector('.iconify').setAttribute('data-icon', 'mdi:music');
+                    showToast('Ambient music playing ☕');
+                }
+            });
+
+            // Menu tabs
+            const tabs = document.querySelectorAll('.menu-tab');
+            const cards = document.querySelectorAll('.menu-card');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const cat = tab.dataset.category;
+
+                    cards.forEach((card, i) => {
+                        const show = cat === 'all' || card.dataset.cat === cat;
+                        card.classList.toggle('menu-item-hidden', !show);
+                        if (show) {
+                            card.style.animation = 'none';
+                            card.offsetHeight; // reflow
+                            card.style.animation = `fadeUp 0.4s ${i * 0.05}s both`;
+                        }
+                    });
+                });
+            });
+
+            // Add fadeUp animation
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = `
+                @keyframes fadeUp {
+                    from { opacity:0; transform:translateY(20px); }
+                    to { opacity:1; transform:translateY(0); }
+                }
+            `;
+            document.head.appendChild(styleSheet);
+
+            // Contact form
+            document.getElementById('contactForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const message = document.getElementById('message').value.trim();
+
+                if (!name || !email || !message) {
+                    showToast('Please fill in all fields');
+                    return;
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    showToast('Please enter a valid email address');
+                    return;
+                }
+
+                showToast(`Thanks ${name}! Your message has been sent ☕`);
+                e.target.reset();
+            });
+
+            // Scroll reveal (IntersectionObserver)
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+
+            // Parallax effect on hero
+            const heroContent = document.querySelector('.hero-content');
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY;
+                if (scrollY < window.innerHeight && heroContent) {
+                    heroContent.style.transform = `translateY(${scrollY * 0.25}px)`;
+                    heroContent.style.opacity = 1 - (scrollY / (window.innerHeight * 0.8));
+                }
+            }, { passive: true });
+
+        });
+    </script>
+</body>
+</html>
